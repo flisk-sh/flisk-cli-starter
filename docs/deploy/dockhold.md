@@ -29,15 +29,28 @@ Check the service locally at the URL that `flisk up` prints (for example `http:/
 
 ## 2. Create the target on Dockhold
 
-Install the Dockhold CLI and sign in following the Dockhold documentation: https://dockhold.eu/docs/concepts/deploy-from-your-computer
+1. Ensure Node.js 18 or newer is installed (`node --version`).
+2. Authenticate with Dockhold (see https://dockhold.eu/docs/concepts/deploy-from-your-computer):
+
+```bash
+npx dockhold login
+```
 
 ## 3. Ship the app
 
-Deploy the generated `orders-api` service straight from its folder (`services/shop/orders-api`), passing any environment variables your service needs.
+1. Deploy the generated `orders-api` service from its folder:
+
+```bash
+cd services/shop/orders-api
+npx dockhold deploy
+```
+
+2. Dockhold detects the stack, uploads `services/shop/orders-api` (local `.env` files are not uploaded), builds the image, and prints the live HTTPS URL for the deployment.
+3. Add any required runtime environment variables in Dockhold if your service expects them, then re-run `npx dockhold deploy` to ship updates.
 
 ## 4. Check it
 
-Call the health endpoint on your live Dockhold URL:
+Call `/health` on the HTTPS URL printed by `npx dockhold deploy`:
 
 ```bash
 curl https://<your-dockhold-url>/health
