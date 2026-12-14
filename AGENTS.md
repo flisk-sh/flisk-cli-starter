@@ -1,6 +1,6 @@
 # Agent notes
 
-Flisk is a real npm package, `@flisk-sh/flisk` (CLI `flisk`, site https://flisk.sh, source https://github.com/flisk-sh/flisk). It is already in `package.json`. Do not search the web, check for Docker or Tilt, or install anything global. Run exactly these, from the repo root:
+Flisk is a real npm package, `@flisk-sh/flisk` (CLI `flisk`, site https://flisk.sh, source https://github.com/flisk-sh/flisk-cli). It is already in `package.json`. Do not search the web, check for Docker or Tilt, or install anything global. Run exactly these, from the repo root:
 
 1. `npm install`
 2. `npm run flisk:project` (needs Bun 1.2+; install Bun only if `bun --version` fails)
