@@ -32,7 +32,7 @@ jobs:
 
       - name: Install Tilt
         run: |
-          curl -fsSL -o tilt.tgz https://github.com/tilt-dev/tilt/releases/download/v0.37.8/tilt.0.37.8.linux.x86_64.tar.gz
+          curl --proto =https -fsSL -o tilt.tgz https://github.com/tilt-dev/tilt/releases/download/v0.37.8/tilt.0.37.8.linux.x86_64.tar.gz
           echo "e39513f958705d30524d55f68b1d46fbef2b46a0da568efd00e6383dee6be44f  tilt.tgz" | sha256sum -c -
           sudo tar -xzf tilt.tgz -C /usr/local/bin tilt
           rm -f tilt.tgz
