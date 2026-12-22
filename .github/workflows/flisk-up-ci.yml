@@ -73,7 +73,7 @@ jobs:
           echo "Service did not become healthy"; tail -200 up.log; exit 1
 
       - name: Install browser for screenshot
-        run: npx -y playwright@1.47.2 install --with-deps chromium
+        run: npx --ignore-scripts -y playwright@1.47.2 install --with-deps chromium
 
       - name: Screenshot the running service
         working-directory: shop
