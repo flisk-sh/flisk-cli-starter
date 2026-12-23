@@ -52,10 +52,10 @@ function setupWith(binaries) {
     mkdirSync(dirname(join(dir, file)), { recursive: true });
     writeFileSync(join(dir, file), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
   };
-  put('bin/npm', 'exit 0');
   put(setup, readFileSync(join(root, setup), 'utf8'));
   for (const [name, code] of Object.entries(binaries)) put(`node_modules/@oven/${name}/bin/bun`, `exit ${code}`);
-  const run = spawnSync('sh', [join(dir, setup)], { env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}` } });
+  // The script is sourced with `npm` defined as a function, so no PATH has to be changed to stub it.
+  const run = spawnSync('/bin/sh', ['-c', 'npm() { :; }; . "$0"', join(dir, setup)]);
   const link = join(dir, 'node_modules/.bin/bun');
   const result = { status: run.status, linked: existsSync(link) ? readlinkSync(link) : null };
   rmSync(dir, { recursive: true, force: true });
