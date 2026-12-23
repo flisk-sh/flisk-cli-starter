@@ -11,9 +11,18 @@ cd "$(dirname "$0")/.."
 
 npm install --ignore-scripts
 
+# npm can install a build this CPU cannot run (x64 without AVX2), so each one is started before it is linked.
+found=
 for candidate in node_modules/@oven/*/bin/bun; do
-  if [ -x "$candidate" ]; then
+  if "$candidate" --version >/dev/null 2>&1; then
+    mkdir -p node_modules/.bin
     ln -sf "../${candidate#node_modules/}" "node_modules/.bin/bun"
+    found=1
     break
   fi
 done
+
+if [ -z "$found" ]; then
+  echo "setup-dev-env: no Bun binary in node_modules/@oven runs on this machine" >&2
+  exit 1
+fi

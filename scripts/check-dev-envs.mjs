@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -42,6 +44,31 @@ if (existsSync(replit)) {
 // provides it as a devDependency (bun's npm bin is relinked by setup-dev-env.sh).
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 if (!pkg.devDependencies?.bun) failures.push('package.json is missing a bun devDependency');
+
+// setup-dev-env.sh must link a Bun that runs, skip one that does not, and fail when none does. `npm` is a stub here.
+function setupWith(binaries) {
+  const dir = mkdtempSync(join(tmpdir(), 'setup-dev-env-'));
+  const put = (file, body) => {
+    mkdirSync(dirname(join(dir, file)), { recursive: true });
+    writeFileSync(join(dir, file), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+  };
+  put('bin/npm', 'exit 0');
+  put(setup, readFileSync(join(root, setup), 'utf8'));
+  for (const [name, code] of Object.entries(binaries)) put(`node_modules/@oven/${name}/bin/bun`, `exit ${code}`);
+  const run = spawnSync('sh', [join(dir, setup)], { env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}` } });
+  const link = join(dir, 'node_modules/.bin/bun');
+  const result = { status: run.status, linked: existsSync(link) ? readlinkSync(link) : null };
+  rmSync(dir, { recursive: true, force: true });
+  return result;
+}
+if (process.platform !== 'win32') {
+  const fallback = setupWith({ 'bun-a': 132, 'bun-b': 0 });
+  if (fallback.status !== 0 || !fallback.linked?.includes('bun-b')) failures.push(`${setup} does not fall back to a Bun that runs`);
+  for (const none of [{}, { 'bun-a': 132 }]) {
+    const result = setupWith(none);
+    if (result.status === 0 || result.linked) failures.push(`${setup} succeeds without a Bun that runs`);
+  }
+}
 
 assert.deepEqual(failures, [], failures.join('\n'));
 console.log('all dev environment configs bootstrap Bun and npm dependencies');
