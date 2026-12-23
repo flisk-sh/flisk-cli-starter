@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Starter for making a local app stack with the Flisk CLI",
+  "license": "MIT",
   "scripts": {
     "flisk:project": "flisk project --yes",
     "flisk:resource": "flisk resource orders-api --type backend --stack shop --local --yes",
