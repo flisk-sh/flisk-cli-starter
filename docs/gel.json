@@ -83,7 +83,8 @@
     "shared-files": "report",
     "third-party-hosts": "report",
     "shared-legal-pages": "report",
-    "crawl-loop": "report"
+    "crawl-loop": "report",
+    "redundant-npm-install": "report"
   },
   "status": "active",
   "owner": "@odykyi"
