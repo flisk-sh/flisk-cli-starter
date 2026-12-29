@@ -11,7 +11,7 @@
     "flisk:up": "flisk up shop"
   },
   "devDependencies": {
-    "@flisk-sh/flisk": "1.4.86",
+    "@flisk-sh/flisk": "1.4.96",
     "bun": "1.5.0"
   }
 }
